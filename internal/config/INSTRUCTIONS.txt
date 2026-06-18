@@ -1,0 +1,73 @@
+========================================
+/internal/config - Configuration Management
+========================================
+
+PURPOSE:
+Centralized config loading and validation.
+Support config files + environment variable overrides.
+
+FILES TO CREATE:
+1. config.go
+   type Config struct {
+       Server ServerConfig
+       Database DatabaseConfig
+       World WorldConfig
+       Logging LoggingConfig
+   }
+   
+   type ServerConfig struct {
+       Port       int
+       Host       string
+       MaxPlayers int
+       TickRate   int // Updates per second
+   }
+   
+   type DatabaseConfig struct {
+       DSN            string
+       MaxConnections int
+       AutoMigrate    bool
+   }
+   
+   type WorldConfig struct {
+       ChunksFolder string
+       SaveInterval time.Duration
+   }
+
+2. loader.go
+   func Load() *Config
+   - Read ../config/config.yaml
+   - Override with environment variables
+   - Validate required fields
+   - Set sensible defaults
+
+ENVIRONMENT VARIABLES:
+Support these for Kubernetes ConfigMaps:
+- GAME_PORT=8080
+- DB_DSN=postgres://user:pass@localhost/dbname
+- LOG_LEVEL=info
+- MAX_PLAYERS=1000
+- WORLD_CHUNKS_FOLDER=/data/chunks
+
+CONFIG FILE (../config/config.yaml):
+server:
+  port: 8080
+  host: 0.0.0.0
+  maxPlayers: 1000
+  tickRate: 20
+  
+database:
+  dsn: postgres://localhost/survival
+  maxConnections: 50
+  autoMigrate: true
+  
+world:
+  chunksFolder: ./data/chunks
+  saveInterval: 30s
+  
+logging:
+  level: info
+  format: json
+
+KUBERNETES:
+Create ConfigMap from config.yaml and mount as volume.
+Use environment variables for secrets (DB password).

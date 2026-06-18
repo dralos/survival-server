@@ -1,0 +1,65 @@
+========================================
+/tests - Test Suite
+========================================
+
+PURPOSE:
+Unit tests, integration tests, and benchmarks.
+Go: *_test.go files go here or alongside source.
+
+RECOMMENDED STRUCTURE:
+Option 1 (alongside source - Go convention):
+internal/game/collision_test.go
+internal/game/harvest_test.go
+
+Option 2 (separate folder):
+tests/unit_collision_test.go
+tests/integration_websocket_test.go
+
+TESTS TO CREATE:
+1. Unit Tests - Game Logic
+   tests/game_logic_test.go
+   - TestCollisionDetection()
+   - TestHarvestValidation()
+   - TestMovement()
+   - TestResourceGain()
+
+2. Integration Tests - Server
+   tests/server_integration_test.go
+   - TestWebSocketConnection()
+   - TestPlayerMove()
+   - TestHarvest()
+   - TestMultiplayerSync()
+
+3. Benchmarks
+   tests/benchmarks_test.go
+   - BenchmarkCollisionCheck()
+   - BenchmarkChunkLoad()
+
+TEST EXAMPLE:
+func TestCollisionDetection(t *testing.T) {
+    player := &game.Player{X: 100, Y: 100}
+    rock := &game.ObjectState{X: 110, Y: 100, Width: 32, Height: 32}
+    
+    collides := game.CheckRockCollision(110, 100, rock)
+    if !collides {
+        t.Errorf("Expected collision, got none")
+    }
+}
+
+RUN TESTS:
+go test ./...                    # All tests
+go test ./internal/game -v       # Verbose
+go test -cover ./...             # With coverage
+go test -bench=. ./tests         # Benchmarks
+
+COVERAGE:
+go test -cover ./... -coverprofile=coverage.out
+go tool cover -html=coverage.out
+
+CI/CD:
+Add to GitHub Actions:
+  - name: Run tests
+    run: go test -v -cover ./...
+
+TARGET:
+Aim for 80%+ code coverage on game logic.

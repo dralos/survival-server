@@ -1,0 +1,80 @@
+========================================
+/k8s - Kubernetes Manifests
+========================================
+
+PURPOSE:
+Production deployment configuration.
+Run your MMO server scalably on Kubernetes clusters.
+
+ARCHITECTURE:
+- StatefulSet (not Deployment) because server has state
+- Service to expose WebSocket port
+- ConfigMap for server config
+- Secret for database credentials
+- PersistentVolume for chunk data
+- HorizontalPodAutoscaler (optional)
+
+FILES TO CREATE:
+1. namespace.yaml
+   apiVersion: v1
+   kind: Namespace
+   metadata:
+     name: survival-game
+
+2. configmap.yaml
+   - Mount config/config.yaml as ConfigMap
+   - Server config (port, tickRate, etc.)
+
+3. secret.yaml
+   - Database password (use kubectl create secret)
+   - API keys, tokens if needed
+
+4. statefulset.yaml
+   - 3+ replicas for high availability
+   - Container image: myregistry/survival-server:v1.0
+   - Liveness/readiness probes
+   - Resource requests/limits
+   - Volume mounts for persistent chunk data
+
+5. service.yaml
+   - Type: ClusterIP (internal) or LoadBalancer (external)
+   - Port 8080 for WebSocket
+   - Labels for matching pods
+
+6. ingress.yaml (optional)
+   - Route external traffic to service
+   - WebSocket support
+
+7. hpa.yaml (optional)
+   - Auto-scale based on CPU/memory
+   - Min: 2 replicas, Max: 10
+
+DEPLOYMENT FLOW:
+kubectl create namespace survival-game
+kubectl apply -f k8s/configmap.yaml -n survival-game
+kubectl apply -f k8s/secret.yaml -n survival-game
+kubectl apply -f k8s/statefulset.yaml -n survival-game
+kubectl apply -f k8s/service.yaml -n survival-game
+
+VERIFY:
+kubectl get pods -n survival-game
+kubectl logs -f pod/survival-server-0 -n survival-game
+
+SCALE UP:
+kubectl scale statefulset survival-server --replicas=5 -n survival-game
+
+PERSISTENCE:
+Mount chunk data from shared storage (EBS, NFS, GCS persistent disk).
+Configure in statefulset volumeMounts & volumeClaimTemplates.
+
+SESSION MANAGEMENT:
+⚠️  With multiple replicas, you need:
+- Shared game state (Redis or database)
+- Sticky sessions or proper state replication
+- Consider using Redis for player sessions cache
+
+HIGH AVAILABILITY NOTES:
+- Multiple replicas run simultaneously
+- LoadBalancer distributes players across replicas
+- Database becomes the bottleneck (scale read replicas)
+- Consider Redis for caching frequently accessed chunks

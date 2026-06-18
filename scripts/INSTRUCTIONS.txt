@@ -1,0 +1,67 @@
+========================================
+/scripts - Utility & DevOps Scripts
+========================================
+
+PURPOSE:
+Automation scripts for development and deployment.
+Bash, Python, or Go build scripts.
+
+SCRIPTS TO CREATE:
+1. build.sh
+   #!/bin/bash
+   set -e
+   echo "Building survival-server..."
+   go build -o ../bin/server ./cmd/server/main.go
+   echo "✓ Binary ready at ../bin/server"
+
+2. dev.sh
+   Start local development environment
+   docker-compose up -d
+   go run ./cmd/server/main.go
+
+3. test.sh
+   Run all tests with coverage
+   go test -v -coverage ./...
+
+4. docker-build.sh
+   Build and tag Docker image
+   docker build -t survival-server:latest .
+   docker tag survival-server:latest $REGISTRY/survival-server:v1.0
+   docker push $REGISTRY/survival-server:v1.0
+
+5. k8s-deploy.sh
+   Deploy to Kubernetes cluster
+   kubectl apply -f k8s/ -n survival-game
+   kubectl rollout status statefulset/survival-server
+
+6. db-migrate.sh
+   Run database migrations
+   migrate -path ./migrations -database $DB_DSN up
+
+7. db-backup.sh
+   Backup production database
+   pg_dump -Fc $DB_DSN > backups/survival_$(date +%s).dump
+
+USAGE:
+chmod +x scripts/*.sh
+./scripts/build.sh
+./scripts/dev.sh
+./scripts/test.sh
+
+CI/CD INTEGRATION:
+Use in GitHub Actions / GitLab CI:
+- .github/workflows/build.yml calls scripts/build.sh
+- Automatically build & push on git tag
+
+COMMON TASKS:
+# Local development
+./scripts/dev.sh
+
+# Build production binary
+./scripts/build.sh
+
+# Deploy to K8s
+./scripts/k8s-deploy.sh
+
+# Backup database
+./scripts/db-backup.sh

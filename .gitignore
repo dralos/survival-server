@@ -1,0 +1,43 @@
+# Go
+bin/
+*.exe
+*.dll
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build
+dist/
+build/
+
+# Dependencies
+vendor/
+
+# Logs
+*.log
+
+# Database
+*.db
+*.sql.dump
+
+# Environment
+.env
+.env.local
+
+# Docker
+docker-compose.override.yml
+
+# Tests
+coverage.out
+coverage.html
+
+# Config
+config.local.yaml

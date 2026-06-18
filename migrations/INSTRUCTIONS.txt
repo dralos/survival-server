@@ -1,0 +1,57 @@
+========================================
+/migrations - Database Schema & Migrations
+========================================
+
+PURPOSE:
+Version-controlled database schema.
+Reproducible deployments across environments.
+
+TOOLS:
+Option 1: GORM AutoMigrate (simple)
+Option 2: golang-migrate/migrate (production recommended)
+Option 3: sql files + custom runner
+
+STRUCTURE:
+001_initial_schema.sql
+  - Create players table
+  - Create objects table
+  - Create harvest_logs table
+  - Create indexes
+
+002_add_chunk_cache.sql
+  - Add player positions index
+  - Add chunk lookup optimization
+
+FORMAT (if using raw SQL):
+-- +migrate Up
+CREATE TABLE players (
+    id TEXT PRIMARY KEY,
+    x FLOAT NOT NULL,
+    y FLOAT NOT NULL,
+    stone INT DEFAULT 0,
+    wood INT DEFAULT 0,
+    created_at TIMESTAMP,
+    updated_at TIMESTAMP
+);
+
+-- +migrate Down
+DROP TABLE players;
+
+RUNNING MIGRATIONS:
+Option 1 (GORM):
+    db.AutoMigrate(&PlayerRecord{}, &ObjectRecord{})
+
+Option 2 (golang-migrate):
+    migrate -path ./migrations -database $DSN up
+
+BACKUP & RESTORE:
+Before major migrations:
+    pg_dump -Fc $DSN > backup_$(date +%s).dump
+    pg_restore -d $DSN backup_123456.dump
+
+COMMON TABLES:
+- players: store player state persistently
+- objects: store world objects (trees, rocks, items)
+- harvest_logs: track all harvests for analytics
+- chunk_cache: optional - pre-loaded chunk data
+- player_inventory: future - more complex items

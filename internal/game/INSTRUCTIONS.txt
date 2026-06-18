@@ -1,0 +1,55 @@
+========================================
+/internal/game - Game Logic & Mechanics
+========================================
+
+PURPOSE:
+Pure game logic layer. No database, no network code.
+This is reusable logic for both server and offline testing.
+
+FILES TO CREATE:
+1. player.go
+   type Player struct {
+       ID       string
+       X, Y     float32
+       Stone    int
+       Wood     int
+       Velocity Velocity
+   }
+   - Move(dx, dy float32)
+   - GetPosition() (x, y float32)
+   - AddResource(resourceType string, amount int)
+
+2. collision.go
+   - CheckCollision(nextX, nextY float32, objects []*ObjectState) bool
+   - CheckRockCollision(nextX, nextY float32, rock *ObjectState) bool
+   - CheckTreeCollision(nextX, nextY float32, tree *ObjectState) bool
+   - Helper: CircleRectCollision(), CircleCircleCollision()
+
+3. harvest.go
+   - CanHarvest(player *Player, target *ObjectState) bool
+   - DamageObject(object *ObjectState) (killed bool, reward int)
+   - CalculateHarvestDistance(p1, p2 Vector2) float32
+
+4. constants.go
+   const (
+       PlayerRadius = 16.0
+       MoveSpeed = 8.0
+       HarvestDistance = 140.0
+       TreeHealth = 3
+       RockHealth = 5
+   )
+
+5. types.go
+   - Common types like Vector2, ObjectState, etc.
+   - These can also live in database/models.go
+
+TESTING:
+Create ../tests/game_logic_test.go to unit test:
+- Collision detection
+- Harvest validation
+- Movement calculation
+
+NO EXTERNAL DEPENDENCIES:
+- Don't import database
+- Don't import websocket
+- Keep it pure Go + math

@@ -1,0 +1,72 @@
+========================================
+/internal/database - Data Persistence Layer
+========================================
+
+PURPOSE:
+Database abstraction & ORM models.
+Handles all persistence: players, objects, world state, logs.
+
+RECOMMENDED SETUP:
+- Use PostgreSQL (production ready, works great with Kubernetes)
+- Use GORM or sqlc for type-safe queries
+- Keep migrations in ../migrations/ folder
+
+FILES TO CREATE:
+1. models.go
+   type PlayerRecord struct {
+       ID        string `gorm:"primaryKey"`
+       X, Y      float32
+       Stone     int
+       Wood      int
+       CreatedAt time.Time
+       UpdatedAt time.Time
+   }
+   
+   type ObjectRecord struct {
+       ID        string
+       Type      string // "tree", "rock"
+       ChunkX    int
+       ChunkY    int
+       X, Y      float32
+       Health    int
+       IsDead    bool
+       CreatedAt time.Time
+       UpdatedAt time.Time
+   }
+   
+   type HarvestLog struct {
+       ID       string
+       PlayerID string
+       ObjectID string
+       Amount   int
+       Timestamp time.Time
+   }
+
+2. connection.go
+   func Connect(dsn string) *gorm.DB
+   func Close(db *gorm.DB) error
+
+3. queries.go
+   - GetPlayer(id string) *PlayerRecord
+   - SavePlayer(p *PlayerRecord) error
+   - GetObjectsInChunk(cx, cy int) []*ObjectRecord
+   - SaveObject(obj *ObjectRecord) error
+   - LogHarvest(harvest *HarvestLog) error
+
+4. cache.go (optional but recommended)
+   - In-memory cache for frequently accessed objects
+   - Invalidate on changes
+   - Reduces database load
+
+DATA PERSISTENCE STRATEGY:
+- Cache actively loaded chunks in memory (chunk_manager.go)
+- Periodically flush changes to DB (batch updates)
+- On player disconnect: save final state
+- On server shutdown: dump all dirty state to DB
+
+MIGRATIONS:
+Run migrations from ../migrations/ at startup.
+Use sql files or GORM auto-migration.
+
+EXAMPLE:
+db.AutoMigrate(&PlayerRecord{}, &ObjectRecord{}, &HarvestLog{})

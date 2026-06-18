@@ -1,0 +1,46 @@
+========================================
+/internal/server - WebSocket & HTTP Server
+========================================
+
+PURPOSE:
+Core server logic: WebSocket handling, connection management, broadcasting.
+This is the network layer that interfaces with Godot clients.
+
+FILES TO CREATE:
+1. websocket.go
+   - handleWebSocket(w http.ResponseWriter, r *http.Request)
+   - Handle player connect/disconnect
+   - Route incoming messages to handlers
+   
+2. handlers.go
+   - handleMove(playerID string, input PlayerInput)
+   - handleHarvest(playerID string, input PlayerInput)
+   - handleChunkRequest(playerID string, input PlayerInput)
+   - handleAction(playerID string, data []byte)
+   
+3. broadcast.go
+   - startBroadcastLoop()
+   - sendWorldUpdate() to all connected players
+   - sendToPlayer(playerID, message)
+   
+4. connection.go
+   - ConnManager struct - manage active player connections
+   - Track connection metadata (join time, IP, etc.)
+   - Handle reconnects
+   
+5. logger.go (optional)
+   - Centralized logging with context (playerID, action)
+   - Format: [timestamp] [playerID] [action] message
+
+DATA TO MANAGE:
+- activeConnections map[string]*websocket.Conn
+- playerState sync.Mutex protected
+
+LOGGING:
+Already added fmt.Printf logs with [tags] - keep this consistent:
+[connect] [disconnect] [request] [error] [blocked] [collision] [harvest] [response]
+
+KEY PATTERNS:
+- Mutex lock before any world state access
+- Send all outbound messages wrapped in OutboundMessage{Type, Payload}
+- Always unmarshal nested JSON (outer envelope + inner payload)

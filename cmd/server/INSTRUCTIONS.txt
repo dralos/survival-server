@@ -1,0 +1,40 @@
+========================================
+/cmd/server - Application Entry Points
+========================================
+
+PURPOSE:
+This folder contains the main entry points for the server executable.
+Follow Go best practices: cmd/ contains only executable main functions.
+
+STRUCTURE:
+- main.go: Server bootstrap & initialization
+
+WHAT TO ADD HERE:
+1. main.go
+   - Parse CLI flags (--config, --port, etc.)
+   - Load configuration from config/config.yaml
+   - Initialize database connection
+   - Start WebSocket server
+   - Handle graceful shutdown (Ctrl+C)
+   - Set up logging/metrics
+
+EXAMPLE FLOW:
+func main() {
+    cfg := config.Load()
+    db := database.Connect(cfg)
+    defer db.Close()
+    
+    server := &GameServer{
+        config: cfg,
+        db: db,
+        // ...
+    }
+    
+    server.Start()
+}
+
+BUILD:
+go build -o ../../../bin/server ./cmd/server/main.go
+
+DOCKER:
+When building Docker image, compile from this entry point.

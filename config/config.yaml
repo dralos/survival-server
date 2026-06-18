@@ -1,0 +1,18 @@
+server:
+  port: 8080
+  host: 0.0.0.0
+  maxPlayers: 1000
+  tickRate: 20 # Updates per second
+
+database:
+  dsn: "postgres://user:password@localhost:5432/survival"
+  maxConnections: 50
+  autoMigrate: true
+
+world:
+  chunksFolder: "./data/chunks"
+  saveInterval: "30s"
+
+logging:
+  level: info
+  format: json

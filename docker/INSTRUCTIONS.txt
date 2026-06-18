@@ -1,0 +1,77 @@
+========================================
+/docker - Docker Configuration
+========================================
+
+PURPOSE:
+Docker image & local development setup.
+Prepare for containerized deployment to Kubernetes.
+
+FILES TO CREATE:
+1. Dockerfile
+   - Multi-stage build (smallest image size)
+   - Stage 1: Build Go binary
+   - Stage 2: Runtime image (alpine)
+   - Copy binary + config into container
+   - Expose port 8080
+   - Health check
+
+2. docker-compose.yml
+   - survival-server service
+   - postgres service (for local dev)
+   - redis service (optional - for caching)
+   - volumes for data persistence
+   - Networks for service communication
+
+DOCKERFILE EXAMPLE:
+# Build stage
+FROM golang:1.21-alpine AS builder
+WORKDIR /build
+COPY . .
+RUN go build -o server ./cmd/server/main.go
+
+# Runtime stage
+FROM alpine:latest
+RUN apk --no-cache add ca-certificates
+COPY --from=builder /build/server /usr/local/bin/
+COPY config/ /etc/game-config/
+EXPOSE 8080
+HEALTHCHECK --interval=30s CMD wget --quiet --tries=1 --spider http://localhost:8080/health || exit 1
+CMD ["server"]
+
+DOCKER-COMPOSE EXAMPLE:
+version: '3.8'
+services:
+  server:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_DSN=postgres://user:pass@db:5432/survival
+    depends_on:
+      - db
+    volumes:
+      - ./config:/etc/game-config
+      - ./data:/data
+      
+  db:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=survival
+      - POSTGRES_PASSWORD=changeme
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
+
+BUILD & TEST LOCALLY:
+docker build -t survival-server:latest .
+docker-compose up
+
+REGISTRY:
+Tag for your registry (Docker Hub, ECR, GCR):
+docker tag survival-server:latest myregistry/survival-server:v1.0
+docker push myregistry/survival-server:v1.0
+
+USE IN K8S:
+Reference image: myregistry/survival-server:v1.0
